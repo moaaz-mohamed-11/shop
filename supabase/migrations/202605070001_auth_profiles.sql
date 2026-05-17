@@ -1,8 +1,4 @@
--- Feature 1: User Authentication
--- Creates the public.profiles table that mirrors auth.users with app-specific fields.
--- Row-level security ensures each user can only read/update their own profile.
--- A trigger auto-inserts a profile row whenever a new auth.users row is created
--- (so signups produce a usable profile without an extra app-side round-trip).
+
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,

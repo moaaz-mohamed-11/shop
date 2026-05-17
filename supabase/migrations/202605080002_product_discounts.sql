@@ -1,6 +1,4 @@
--- Adds an optional `compare_at_price` column. When non-null and greater than
--- `price`, the product is considered on sale and the UI renders a "Save X%"
--- badge with strikethrough on the higher price.
+
 
 alter table public.products add column if not exists compare_at_price numeric(10,2);
 alter table public.products add constraint products_compare_at_price_nonneg

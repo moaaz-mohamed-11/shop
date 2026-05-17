@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Button, Checkbox, HelperText, TextInput, Text } from 'react-native-paper';
+import { useTranslation } from '@i18n/useTranslation';
 import type { AddressInput, SavedAddress } from '@/types/address';
 
 interface Props {
@@ -11,7 +12,8 @@ interface Props {
   onCancel?: () => void;
 }
 
-export function AddressForm({ initial, submitting, submitLabel = 'Save address', onSubmit, onCancel }: Props) {
+export function AddressForm({ initial, submitting, submitLabel, onSubmit, onCancel }: Props) {
+  const { t } = useTranslation();
   const [label, setLabel] = useState(initial?.label ?? '');
   const [name, setName] = useState(initial?.name ?? '');
   const [line1, setLine1] = useState(initial?.line1 ?? '');
@@ -26,11 +28,12 @@ export function AddressForm({ initial, submitting, submitLabel = 'Save address',
 
   const submit = () => {
     const e: Record<string, string> = {};
-    if (!name.trim()) e.name = 'Required.';
-    if (!line1.trim()) e.line1 = 'Required.';
-    if (!city.trim()) e.city = 'Required.';
-    if (!postal.trim()) e.postal = 'Required.';
-    if (!country.trim()) e.country = 'Required.';
+    const required = t('checkout.validation_required');
+    if (!name.trim()) e.name = required;
+    if (!line1.trim()) e.line1 = required;
+    if (!city.trim()) e.city = required;
+    if (!postal.trim()) e.postal = required;
+    if (!country.trim()) e.country = required;
     setErrors(e);
     if (Object.keys(e).length > 0) return;
     onSubmit({
@@ -49,49 +52,49 @@ export function AddressForm({ initial, submitting, submitLabel = 'Save address',
 
   return (
     <View>
-      <TextInput label="Label (optional, e.g. Home)" mode="outlined" value={label} onChangeText={setLabel} style={styles.input} />
+      <TextInput label={t('checkout.field_label')} mode="outlined" value={label} onChangeText={setLabel} style={styles.input} />
 
-      <TextInput label="Full name" mode="outlined" value={name} onChangeText={setName} error={!!errors.name} style={styles.input} />
+      <TextInput label={t('checkout.field_full_name')} mode="outlined" value={name} onChangeText={setName} error={!!errors.name} style={styles.input} />
       <HelperText type="error" visible={!!errors.name}>{errors.name ?? ''}</HelperText>
 
-      <TextInput label="Address line 1" mode="outlined" value={line1} onChangeText={setLine1} error={!!errors.line1} style={styles.input} />
+      <TextInput label={t('checkout.field_address_line1')} mode="outlined" value={line1} onChangeText={setLine1} error={!!errors.line1} style={styles.input} />
       <HelperText type="error" visible={!!errors.line1}>{errors.line1 ?? ''}</HelperText>
 
-      <TextInput label="Address line 2 (optional)" mode="outlined" value={line2} onChangeText={setLine2} style={styles.input} />
+      <TextInput label={t('checkout.field_address_line2')} mode="outlined" value={line2} onChangeText={setLine2} style={styles.input} />
 
       <View style={styles.row}>
         <View style={styles.col}>
-          <TextInput label="City" mode="outlined" value={city} onChangeText={setCity} error={!!errors.city} />
+          <TextInput label={t('checkout.field_city')} mode="outlined" value={city} onChangeText={setCity} error={!!errors.city} />
           <HelperText type="error" visible={!!errors.city}>{errors.city ?? ''}</HelperText>
         </View>
         <View style={styles.col}>
-          <TextInput label="Region (optional)" mode="outlined" value={region} onChangeText={setRegion} />
+          <TextInput label={t('checkout.field_region')} mode="outlined" value={region} onChangeText={setRegion} />
           <HelperText type="error" visible={false}> </HelperText>
         </View>
       </View>
 
       <View style={styles.row}>
         <View style={styles.col}>
-          <TextInput label="Postal code" mode="outlined" value={postal} onChangeText={setPostal} error={!!errors.postal} />
+          <TextInput label={t('checkout.field_postal_code')} mode="outlined" value={postal} onChangeText={setPostal} error={!!errors.postal} />
           <HelperText type="error" visible={!!errors.postal}>{errors.postal ?? ''}</HelperText>
         </View>
         <View style={styles.col}>
-          <TextInput label="Country" mode="outlined" value={country} onChangeText={setCountry} error={!!errors.country} />
+          <TextInput label={t('checkout.field_country')} mode="outlined" value={country} onChangeText={setCountry} error={!!errors.country} />
           <HelperText type="error" visible={!!errors.country}>{errors.country ?? ''}</HelperText>
         </View>
       </View>
 
-      <TextInput label="Phone (optional)" mode="outlined" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.input} />
+      <TextInput label={t('checkout.field_phone')} mode="outlined" value={phone} onChangeText={setPhone} keyboardType="phone-pad" style={styles.input} />
 
       <View style={styles.checkboxRow}>
         <Checkbox.Android status={isDefault ? 'checked' : 'unchecked'} onPress={() => setIsDefault(!isDefault)} />
-        <Text variant="bodyMedium" onPress={() => setIsDefault(!isDefault)}>Make this my default address</Text>
+        <Text variant="bodyMedium" onPress={() => setIsDefault(!isDefault)}>{t('checkout.make_default')}</Text>
       </View>
 
       <View style={styles.buttons}>
-        {onCancel && <Button onPress={onCancel}>Cancel</Button>}
+        {onCancel && <Button onPress={onCancel}>{t('common.cancel')}</Button>}
         <Button mode="contained" onPress={submit} loading={submitting} disabled={submitting}>
-          {submitLabel}
+          {submitLabel ?? t('checkout.save_address')}
         </Button>
       </View>
     </View>

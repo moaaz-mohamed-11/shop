@@ -22,6 +22,7 @@ import { useFormatPrice } from '@hooks/useFormatPrice';
 import { useAddresses } from '@features/addresses/useAddresses';
 import { createAddress } from '@features/addresses/addressesService';
 import { AddressForm } from '@features/addresses/AddressForm';
+import { useTranslation } from '@i18n/useTranslation';
 import type { AddressInput, SavedAddress } from '@/types/address';
 import type { ShippingAddress } from '@/types/order';
 import type { RootStackParamList } from '@navigation/types';
@@ -43,6 +44,7 @@ function toShippingAddress(a: SavedAddress): ShippingAddress {
 
 export default function CheckoutScreen({ navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const items = useAppSelector((s) => s.cart.items);
   const userCurrency = useAppSelector((s) => s.locale.currency);
@@ -67,8 +69,8 @@ export default function CheckoutScreen({ navigation }: Props) {
   if (items.length === 0) {
     return (
       <View style={[styles.empty, { backgroundColor: theme.colors.background }]}>
-        <Text variant="titleMedium" style={{ marginBottom: 12 }}>Your cart is empty.</Text>
-        <Button mode="contained" onPress={() => navigation.goBack()}>Go back</Button>
+        <Text variant="titleMedium" style={{ marginBottom: 12 }}>{t('checkout.cart_empty')}</Text>
+        <Button mode="contained" onPress={() => navigation.goBack()}>{t('common.go_back')}</Button>
       </View>
     );
   }
@@ -80,7 +82,7 @@ export default function CheckoutScreen({ navigation }: Props) {
       await refreshAddresses();
       setSelectedId(created.id);
       setAddOpen(false);
-      setSnack('Address saved.');
+      setSnack(t('checkout.address_saved'));
     } catch (e) {
       setSnack((e as Error).message);
     } finally {
@@ -91,7 +93,7 @@ export default function CheckoutScreen({ navigation }: Props) {
   const onPlaceOrder = async () => {
     const selected = addresses.find((a) => a.id === selectedId);
     if (!selected) {
-      setSnack('Choose or add a shipping address.');
+      setSnack(t('checkout.choose_or_add_address'));
       return;
     }
     setSubmitting(true);
@@ -120,7 +122,7 @@ export default function CheckoutScreen({ navigation }: Props) {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         {/* Order summary */}
         <Card mode="outlined" style={styles.card}>
-          <Card.Title title="Order summary" />
+          <Card.Title title={t('checkout.order_summary')} />
           <Card.Content>
             {items.map((it) => (
               <View key={it.productId} style={styles.summaryRow}>
@@ -132,7 +134,7 @@ export default function CheckoutScreen({ navigation }: Props) {
             ))}
             <Divider style={{ marginVertical: 8 }} />
             <View style={styles.summaryRow}>
-              <Text variant="titleMedium">Total</Text>
+              <Text variant="titleMedium">{t('checkout.total')}</Text>
               <Text variant="titleMedium" style={{ color: theme.colors.primary }}>
                 {fmt(total, userCurrency)}
               </Text>
@@ -143,19 +145,19 @@ export default function CheckoutScreen({ navigation }: Props) {
         {/* Shipping address */}
         <Card mode="outlined" style={styles.card}>
           <Card.Title
-            title="Shipping address"
+            title={t('checkout.shipping_address')}
             right={(p) => (
-              <IconButton {...p} icon="plus" onPress={() => setAddOpen(true)} accessibilityLabel="Add new address" />
+              <IconButton {...p} icon="plus" onPress={() => setAddOpen(true)} accessibilityLabel={t('checkout.add_new_address')} />
             )}
           />
           <Card.Content>
             {addressesLoading ? (
-              <Text variant="bodyMedium" style={{ opacity: 0.7 }}>Loading addresses…</Text>
+              <Text variant="bodyMedium" style={{ opacity: 0.7 }}>{t('checkout.loading_addresses')}</Text>
             ) : addresses.length === 0 ? (
               <View style={{ alignItems: 'flex-start' }}>
-                <Text variant="bodyMedium" style={{ marginBottom: 8 }}>No saved addresses yet.</Text>
+                <Text variant="bodyMedium" style={{ marginBottom: 8 }}>{t('checkout.no_saved_addresses')}</Text>
                 <Button mode="contained-tonal" icon="plus" onPress={() => setAddOpen(true)}>
-                  Add shipping address
+                  {t('checkout.add_shipping_address')}
                 </Button>
               </View>
             ) : (
@@ -166,7 +168,7 @@ export default function CheckoutScreen({ navigation }: Props) {
                     <View style={{ flex: 1, marginLeft: 4 }}>
                       <View style={styles.addressHeader}>
                         <Text variant="titleSmall">{a.label ?? a.name}</Text>
-                        {a.is_default && <Chip icon="star" compact style={{ marginLeft: 8 }}>Default</Chip>}
+                        {a.is_default && <Chip icon="star" compact style={{ marginLeft: 8 }}>{t('checkout.default')}</Chip>}
                       </View>
                       {a.label && <Text variant="bodySmall" style={{ opacity: 0.7 }}>{a.name}</Text>}
                       <Text variant="bodySmall">
@@ -183,18 +185,18 @@ export default function CheckoutScreen({ navigation }: Props) {
           </Card.Content>
           {addresses.length > 0 && (
             <Card.Actions>
-              <Button onPress={() => navigation.navigate('Addresses')}>Manage addresses</Button>
+              <Button onPress={() => navigation.navigate('Addresses')}>{t('checkout.manage_addresses')}</Button>
             </Card.Actions>
           )}
         </Card>
 
         {/* Payment */}
         <Card mode="outlined" style={styles.card}>
-          <Card.Title title="Payment" subtitle="Demo only — no charge will be made" />
+          <Card.Title title={t('checkout.payment')} subtitle={t('checkout.payment_demo_note')} />
           <Card.Content>
             <RadioButton.Group onValueChange={(v) => setPaymentMethod(v as typeof paymentMethod)} value={paymentMethod}>
-              <RadioButton.Item label="Card ending in 4242 (stub)" value="card_stub" />
-              <RadioButton.Item label="Cash on delivery" value="cash_on_delivery" />
+              <RadioButton.Item label={t('checkout.payment_card_stub')} value="card_stub" />
+              <RadioButton.Item label={t('checkout.payment_cash_on_delivery')} value="cash_on_delivery" />
             </RadioButton.Group>
           </Card.Content>
         </Card>
@@ -207,20 +209,20 @@ export default function CheckoutScreen({ navigation }: Props) {
           disabled={submitting || !selectedId}
           style={styles.submit}
         >
-          Place order — {fmt(total, userCurrency)}
+          {t('checkout.place_order', { total: fmt(total, userCurrency) })}
         </Button>
       </ScrollView>
 
       <Portal>
         <Dialog visible={addOpen} onDismiss={() => setAddOpen(false)} style={styles.dialog}>
-          <Dialog.Title>New shipping address</Dialog.Title>
+          <Dialog.Title>{t('checkout.new_shipping_address')}</Dialog.Title>
           <Dialog.ScrollArea style={styles.scrollArea}>
             <ScrollView contentContainerStyle={{ paddingVertical: 8 }} keyboardShouldPersistTaps="handled">
               <AddressForm
                 submitting={addingAddress}
                 onSubmit={onSaveNewAddress}
                 onCancel={() => setAddOpen(false)}
-                submitLabel="Save & use"
+                submitLabel={t('checkout.save_and_use')}
               />
             </ScrollView>
           </Dialog.ScrollArea>

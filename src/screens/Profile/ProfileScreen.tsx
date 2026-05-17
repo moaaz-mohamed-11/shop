@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from '@store/hooks';
 import { signOutLocal } from '@features/auth/authSlice';
 import { signOut, friendlyAuthError } from '@features/auth/authService';
 import type { MainTabsParamList, RootStackParamList } from '@navigation/types';
+import { useTranslation } from '@i18n/useTranslation';
 import {
   clearPushTokenForUser,
   getExpoPushToken,
@@ -24,6 +25,7 @@ type Nav = CompositeNavigationProp<
 
 export default function ProfileScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<Nav>();
   const user = useAppSelector((s) => s.auth.user);
   const dispatch = useAppDispatch();
@@ -40,7 +42,7 @@ export default function ProfileScreen() {
     try {
       await signOut();
     } catch (e) {
-      Alert.alert('Error', friendlyAuthError(e as Error));
+      Alert.alert(t('common.error_generic'), friendlyAuthError(e as Error));
     }
     dispatch(signOutLocal());
   };
@@ -52,19 +54,19 @@ export default function ProfileScreen() {
     setPushGranted(granted);
     if (!granted) {
       setBusy(false);
-      setSnack('Permission denied. Enable push in system settings.');
+      setSnack(t('account.push_permission_denied'));
       return;
     }
     const token = await getExpoPushToken();
     if (token) {
       try {
         await savePushTokenForUser(user.id, token);
-        setSnack('Push notifications enabled.');
+        setSnack(t('account.push_notifications_enabled'));
       } catch (e) {
-        setSnack(`Failed to save token: ${(e as Error).message}`);
+        setSnack(t('account.push_save_token_failed', { message: (e as Error).message }));
       }
     } else {
-      setSnack('Could not obtain a push token. Check the EAS projectId in app.json.');
+      setSnack(t('account.push_no_token'));
     }
     setBusy(false);
   };
@@ -74,16 +76,16 @@ export default function ProfileScreen() {
     setBusy(true);
     try {
       await clearPushTokenForUser(user.id);
-      setSnack('Push notifications disabled.');
+      setSnack(t('account.push_notifications_disabled'));
     } catch (e) {
-      setSnack(`Failed: ${(e as Error).message}`);
+      setSnack(t('account.push_disable_failed', { message: (e as Error).message }));
     }
     setBusy(false);
   };
 
   const onTest = async () => {
     if (pushGranted === false) {
-      setSnack('Grant notification permission first.');
+      setSnack(t('account.push_grant_first'));
       return;
     }
     await sendLocalTestNotification();
@@ -91,41 +93,41 @@ export default function ProfileScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <Text variant="headlineSmall">{user?.email ?? 'Guest'}</Text>
+      <Text variant="headlineSmall">{user?.email ?? t('account.guest')}</Text>
 
       <List.Section>
-        <List.Subheader>Account</List.Subheader>
+        <List.Subheader>{t('account.section_account')}</List.Subheader>
         <List.Item
-          title="Order history"
+          title={t('account.order_history')}
           left={(p) => <List.Icon {...p} icon="history" />}
           onPress={() => navigation.navigate('OrderHistory')}
         />
         <List.Item
-          title="Wishlist"
+          title={t('account.wishlist')}
           left={(p) => <List.Icon {...p} icon="heart" />}
           onPress={() => navigation.navigate('Wishlist')}
         />
         <List.Item
-          title="Saved addresses"
+          title={t('account.saved_addresses')}
           left={(p) => <List.Icon {...p} icon="map-marker-multiple" />}
           onPress={() => navigation.navigate('Addresses')}
         />
         <List.Item
-          title="Find a store"
-          description="Map of nearby physical stores"
+          title={t('account.find_a_store')}
+          description={t('account.find_a_store_desc')}
           left={(p) => <List.Icon {...p} icon="map-marker" />}
           onPress={() => navigation.navigate('StoreLocator')}
         />
         <List.Item
-          title="Settings"
+          title={t('account.settings')}
           left={(p) => <List.Icon {...p} icon="cog" />}
           onPress={() => navigation.navigate('Settings')}
         />
 
-        <List.Subheader>Notifications</List.Subheader>
+        <List.Subheader>{t('account.section_notifications')}</List.Subheader>
         <List.Item
-          title={pushGranted ? 'Push notifications: enabled' : 'Push notifications: off'}
-          description={pushGranted ? 'You will receive order updates and alerts.' : 'Enable to get order updates.'}
+          title={pushGranted ? t('account.push_enabled_title') : t('account.push_off_title')}
+          description={pushGranted ? t('account.push_enabled_desc') : t('account.push_off_desc')}
           left={(p) => <List.Icon {...p} icon={pushGranted ? 'bell-ring' : 'bell-off'} />}
         />
       </List.Section>
@@ -133,18 +135,18 @@ export default function ProfileScreen() {
       <View style={styles.actions}>
         {pushGranted ? (
           <Button mode="outlined" icon="bell-off" onPress={onDisablePush} disabled={busy}>
-            Disable push
+            {t('account.disable_push')}
           </Button>
         ) : (
           <Button mode="contained-tonal" icon="bell-plus" onPress={onEnablePush} disabled={busy} loading={busy}>
-            Enable push
+            {t('account.enable_push')}
           </Button>
         )}
-        <Button mode="text" icon="bell" onPress={onTest}>Send test notification</Button>
+        <Button mode="text" icon="bell" onPress={onTest}>{t('account.send_test_notification')}</Button>
       </View>
 
       <Button mode="outlined" icon="logout" onPress={onSignOut} style={{ marginTop: 24 }}>
-        Sign out
+        {t('account.sign_out')}
       </Button>
 
       <Snackbar visible={!!snack} onDismiss={() => setSnack(null)} duration={3000}>

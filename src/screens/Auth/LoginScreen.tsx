@@ -4,12 +4,14 @@ import { TextInput, Button, Text, HelperText, useTheme } from 'react-native-pape
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { signIn, friendlyAuthError } from '@features/auth/authService';
 import { validateEmail, validatePassword } from '@utils/validation';
+import { useTranslation } from '@i18n/useTranslation';
 import type { AuthStackParamList } from '@navigation/types';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export default function LoginScreen({ navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -42,11 +44,11 @@ export default function LoginScreen({ navigation }: Props) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.inner}>
-        <Text variant="displaySmall" style={styles.title}>Welcome back</Text>
-        <Text variant="bodyMedium" style={styles.subtitle}>Sign in to continue shopping</Text>
+        <Text variant="displaySmall" style={styles.title}>{t('auth.login_title')}</Text>
+        <Text variant="bodyMedium" style={styles.subtitle}>{t('auth.login_subtitle')}</Text>
 
         <TextInput
-          label="Email"
+          label={t('auth.email_label')}
           value={email}
           onChangeText={(v) => { setEmail(v); if (emailError) setEmailError(null); }}
           mode="outlined"
@@ -59,7 +61,7 @@ export default function LoginScreen({ navigation }: Props) {
         <HelperText type="error" visible={!!emailError}>{emailError ?? ''}</HelperText>
 
         <TextInput
-          label="Password"
+          label={t('auth.password_label')}
           value={password}
           onChangeText={(v) => { setPassword(v); if (passwordError) setPasswordError(null); }}
           mode="outlined"
@@ -73,10 +75,10 @@ export default function LoginScreen({ navigation }: Props) {
         <HelperText type="error" visible={!!formError}>{formError ?? ''}</HelperText>
 
         <Button mode="contained" onPress={onSubmit} loading={loading} disabled={loading} style={styles.button}>
-          Sign in
+          {t('auth.sign_in')}
         </Button>
-        <Button onPress={() => navigation.navigate('ForgotPassword')}>Forgot password?</Button>
-        <Button onPress={() => navigation.navigate('Register')}>Create an account</Button>
+        <Button onPress={() => navigation.navigate('ForgotPassword')}>{t('auth.forgot_password')}</Button>
+        <Button onPress={() => navigation.navigate('Register')}>{t('auth.create_account')}</Button>
       </View>
     </KeyboardAvoidingView>
   );

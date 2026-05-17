@@ -1,7 +1,9 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-export type CurrencyCode = 'USD' | 'EUR' | 'GBP' | 'EGP' | 'SAR' | 'AED';
-export type LanguageCode = 'en' | 'ar' | 'es' | 'fr' | 'de';
+/** The app supports two currencies: US Dollar and Egyptian Pound (LE). */
+export type CurrencyCode = 'USD' | 'EGP';
+/** The app supports two languages: English and Arabic. */
+export type LanguageCode = 'en' | 'ar';
 
 interface LocaleState {
   language: LanguageCode;
@@ -14,6 +16,9 @@ const initialState: LocaleState = {
   currency: 'USD',
   autoDetect: true,
 };
+
+const LANGUAGES: LanguageCode[] = ['en', 'ar'];
+const CURRENCIES: CurrencyCode[] = ['USD', 'EGP'];
 
 const localeSlice = createSlice({
   name: 'locale',
@@ -35,8 +40,18 @@ const localeSlice = createSlice({
       if (action.payload.language) state.language = action.payload.language;
       if (action.payload.currency) state.currency = action.payload.currency;
     },
+    /**
+     * Clamp persisted values to the currently-supported set. Earlier builds
+     * allowed es/fr/de and EUR/GBP/SAR/AED — a rehydrated store may still hold
+     * one of those, so we drop it back to a supported default on app start.
+     */
+    sanitizeLocale(state) {
+      if (!LANGUAGES.includes(state.language)) state.language = 'en';
+      if (!CURRENCIES.includes(state.currency)) state.currency = 'USD';
+    },
   },
 });
 
-export const { setLanguage, setCurrency, setAutoDetect, applyDetected } = localeSlice.actions;
+export const { setLanguage, setCurrency, setAutoDetect, applyDetected, sanitizeLocale } =
+  localeSlice.actions;
 export const localeReducer = localeSlice.reducer;

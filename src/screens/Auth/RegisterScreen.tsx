@@ -4,12 +4,14 @@ import { TextInput, Button, Text, HelperText, useTheme } from 'react-native-pape
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { signUp, friendlyAuthError } from '@features/auth/authService';
 import { validateEmail, validatePassword } from '@utils/validation';
+import { useTranslation } from '@i18n/useTranslation';
 import type { AuthStackParamList } from '@navigation/types';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 export default function RegisterScreen({ navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -23,7 +25,7 @@ export default function RegisterScreen({ navigation }: Props) {
   const onSubmit = async () => {
     const ev = validateEmail(email);
     const pv = validatePassword(password);
-    const cv = password === confirm ? null : 'Passwords do not match.';
+    const cv = password === confirm ? null : t('auth.passwords_do_not_match');
     setEmailError(ev);
     setPasswordError(pv);
     setConfirmError(cv);
@@ -35,7 +37,7 @@ export default function RegisterScreen({ navigation }: Props) {
     try {
       const { needsEmailConfirmation } = await signUp(email, password);
       if (needsEmailConfirmation) {
-        setInfo('Account created. Check your email to confirm before signing in.');
+        setInfo(t('auth.account_created'));
       }
       // Otherwise RootNavigator will swap stacks via onAuthStateChange.
     } catch (e) {
@@ -51,11 +53,11 @@ export default function RegisterScreen({ navigation }: Props) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.inner}>
-        <Text variant="displaySmall" style={styles.title}>Create account</Text>
-        <Text variant="bodyMedium" style={styles.subtitle}>Sign up to start shopping</Text>
+        <Text variant="displaySmall" style={styles.title}>{t('auth.register_title')}</Text>
+        <Text variant="bodyMedium" style={styles.subtitle}>{t('auth.register_subtitle')}</Text>
 
         <TextInput
-          label="Email"
+          label={t('auth.email_label')}
           value={email}
           onChangeText={(v) => { setEmail(v); if (emailError) setEmailError(null); }}
           mode="outlined"
@@ -68,7 +70,7 @@ export default function RegisterScreen({ navigation }: Props) {
         <HelperText type="error" visible={!!emailError}>{emailError ?? ''}</HelperText>
 
         <TextInput
-          label="Password"
+          label={t('auth.password_label')}
           value={password}
           onChangeText={(v) => { setPassword(v); if (passwordError) setPasswordError(null); }}
           mode="outlined"
@@ -80,7 +82,7 @@ export default function RegisterScreen({ navigation }: Props) {
         <HelperText type="error" visible={!!passwordError}>{passwordError ?? ''}</HelperText>
 
         <TextInput
-          label="Confirm password"
+          label={t('auth.confirm_password_label')}
           value={confirm}
           onChangeText={(v) => { setConfirm(v); if (confirmError) setConfirmError(null); }}
           mode="outlined"
@@ -95,9 +97,9 @@ export default function RegisterScreen({ navigation }: Props) {
         <HelperText type="info" visible={!!info}>{info ?? ''}</HelperText>
 
         <Button mode="contained" onPress={onSubmit} loading={loading} disabled={loading} style={styles.button}>
-          Sign up
+          {t('auth.sign_up')}
         </Button>
-        <Button onPress={() => navigation.navigate('Login')}>Already have an account? Sign in</Button>
+        <Button onPress={() => navigation.navigate('Login')}>{t('auth.have_account_sign_in')}</Button>
       </View>
     </KeyboardAvoidingView>
   );

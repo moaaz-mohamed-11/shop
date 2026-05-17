@@ -7,11 +7,13 @@ import { AddressForm } from '@features/addresses/AddressForm';
 import { createAddress, deleteAddress, setDefaultAddress, updateAddress } from '@features/addresses/addressesService';
 import type { AddressInput, SavedAddress } from '@/types/address';
 import type { RootStackParamList } from '@navigation/types';
+import { useTranslation } from '@i18n/useTranslation';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Addresses'>;
 
 export default function AddressesScreen({ navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { items, loading, error, refresh } = useAddresses();
   const [editing, setEditing] = useState<SavedAddress | null>(null);
   const [creating, setCreating] = useState(false);
@@ -24,7 +26,7 @@ export default function AddressesScreen({ navigation }: Props) {
       await createAddress(input);
       await refresh();
       setCreating(false);
-      setSnack('Address saved.');
+      setSnack(t('account.address_saved'));
     } catch (e) {
       setSnack((e as Error).message);
     } finally {
@@ -39,7 +41,7 @@ export default function AddressesScreen({ navigation }: Props) {
       await updateAddress(editing.id, input);
       await refresh();
       setEditing(null);
-      setSnack('Address updated.');
+      setSnack(t('account.address_updated'));
     } catch (e) {
       setSnack((e as Error).message);
     } finally {
@@ -48,16 +50,16 @@ export default function AddressesScreen({ navigation }: Props) {
   };
 
   const onDelete = (a: SavedAddress) => {
-    Alert.alert('Delete address', `Remove "${a.label ?? a.line1}"?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('account.delete_address'), t('account.delete_address_confirm', { label: a.label ?? a.line1 }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('common.delete'),
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteAddress(a.id);
             await refresh();
-            setSnack('Address removed.');
+            setSnack(t('account.address_removed'));
           } catch (e) {
             setSnack((e as Error).message);
           }
@@ -93,7 +95,7 @@ export default function AddressesScreen({ navigation }: Props) {
 
         {items.length === 0 && !creating && (
           <Text variant="bodyLarge" style={{ opacity: 0.7, textAlign: 'center', marginVertical: 24 }}>
-            You haven't saved any addresses yet.
+            {t('account.no_addresses')}
           </Text>
         )}
 
@@ -118,9 +120,9 @@ export default function AddressesScreen({ navigation }: Props) {
               {a.phone && <Text variant="bodySmall" style={{ marginTop: 4, opacity: 0.7 }}>{a.phone}</Text>}
               <View style={styles.cardFooter}>
                 {a.is_default ? (
-                  <Chip icon="star" compact>Default</Chip>
+                  <Chip icon="star" compact>{t('account.default')}</Chip>
                 ) : (
-                  <Button compact onPress={() => onSetDefault(a)}>Set as default</Button>
+                  <Button compact onPress={() => onSetDefault(a)}>{t('account.set_as_default')}</Button>
                 )}
               </View>
             </Card.Content>
@@ -128,26 +130,26 @@ export default function AddressesScreen({ navigation }: Props) {
         ))}
 
         <Button mode="contained-tonal" icon="plus" onPress={() => setCreating(true)} style={{ marginTop: 12 }}>
-          Add new address
+          {t('account.add_new_address')}
         </Button>
       </ScrollView>
 
       <Portal>
         <Dialog visible={creating} onDismiss={() => setCreating(false)} style={styles.dialog}>
-          <Dialog.Title>New address</Dialog.Title>
+          <Dialog.Title>{t('account.new_address')}</Dialog.Title>
           <Dialog.ScrollArea style={styles.scrollArea}>
             <ScrollView contentContainerStyle={{ paddingVertical: 8 }}>
-              <AddressForm submitting={submitting} onSubmit={onCreate} onCancel={() => setCreating(false)} submitLabel="Save" />
+              <AddressForm submitting={submitting} onSubmit={onCreate} onCancel={() => setCreating(false)} submitLabel={t('common.save')} />
             </ScrollView>
           </Dialog.ScrollArea>
         </Dialog>
 
         <Dialog visible={!!editing} onDismiss={() => setEditing(null)} style={styles.dialog}>
-          <Dialog.Title>Edit address</Dialog.Title>
+          <Dialog.Title>{t('account.edit_address')}</Dialog.Title>
           <Dialog.ScrollArea style={styles.scrollArea}>
             <ScrollView contentContainerStyle={{ paddingVertical: 8 }}>
               {editing && (
-                <AddressForm initial={editing} submitting={submitting} onSubmit={onUpdate} onCancel={() => setEditing(null)} submitLabel="Update" />
+                <AddressForm initial={editing} submitting={submitting} onSubmit={onUpdate} onCancel={() => setEditing(null)} submitLabel={t('account.update')} />
               )}
             </ScrollView>
           </Dialog.ScrollArea>

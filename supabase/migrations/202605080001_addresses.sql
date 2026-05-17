@@ -1,6 +1,4 @@
--- Saved shipping addresses, per user.
--- Used by Checkout (instead of re-entering on every order) and by an
--- AddressesScreen reachable from Profile.
+
 
 create table if not exists public.addresses (
   id uuid primary key default gen_random_uuid(),

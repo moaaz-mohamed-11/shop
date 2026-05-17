@@ -1,6 +1,4 @@
--- Feature 14: Wishlist
--- Per-user list of favourite products. Composite PK so a (user, product) pair
--- can only appear once and toggling is a single upsert/delete.
+
 
 create table if not exists public.wishlists (
   user_id uuid not null references auth.users(id) on delete cascade,

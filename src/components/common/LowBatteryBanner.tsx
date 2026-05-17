@@ -2,9 +2,11 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Icon, Text, useTheme } from 'react-native-paper';
 import { useBatteryStatus } from '@hooks/useBatteryStatus';
+import { useTranslation } from '@i18n/useTranslation';
 
 export function LowBatteryBanner() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const battery = useBatteryStatus();
 
   const show = battery.isCritical || (battery.isLowPowerMode && !battery.isCharging);
@@ -17,8 +19,10 @@ export function LowBatteryBanner() {
       <Icon source="battery-alert-variant" size={16} color={theme.colors.onSurfaceVariant} />
       <Text variant="labelMedium" style={[styles.text, { color: theme.colors.onSurfaceVariant }]} numberOfLines={1}>
         {battery.isCritical
-          ? `Battery low${pct ? ` (${pct})` : ''} — background updates paused`
-          : 'Low Power Mode — background updates paused'}
+          ? pct
+            ? t('misc.battery_low_pct', { pct })
+            : t('misc.battery_low')
+          : t('misc.battery_low_power_mode')}
       </Text>
     </View>
   );

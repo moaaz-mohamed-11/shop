@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import * as Localization from 'expo-localization';
 import { useAppDispatch, useAppSelector } from '@store/hooks';
-import { applyDetected, type CurrencyCode, type LanguageCode } from './localeSlice';
+import { applyDetected, sanitizeLocale, type CurrencyCode, type LanguageCode } from './localeSlice';
 
-const SUPPORTED_LANGUAGES: LanguageCode[] = ['en', 'ar', 'es', 'fr', 'de'];
-const SUPPORTED_CURRENCIES: CurrencyCode[] = ['USD', 'EUR', 'GBP', 'EGP', 'SAR', 'AED'];
+const SUPPORTED_LANGUAGES: LanguageCode[] = ['en', 'ar'];
+const SUPPORTED_CURRENCIES: CurrencyCode[] = ['USD', 'EGP'];
 
 function pickLanguage(code: string | null | undefined): LanguageCode | null {
   if (!code) return null;
@@ -22,10 +22,18 @@ function pickCurrency(code: string | null | undefined): CurrencyCode | null {
  * Once on app start (or when autoDetect re-enabled), reads the device locale
  * and updates the language + currency in the store. Pure setters that respect
  * the user's `autoDetect` preference: if they've toggled it off, this no-ops.
+ *
+ * Also clamps any legacy persisted locale value (es/fr/de, EUR/GBP/...) back
+ * to the currently-supported set on every mount.
  */
 export function useLocaleAutoDetect() {
   const dispatch = useAppDispatch();
   const autoDetect = useAppSelector((s) => s.locale.autoDetect);
+
+  // Drop unsupported persisted values regardless of the autoDetect setting.
+  useEffect(() => {
+    dispatch(sanitizeLocale());
+  }, [dispatch]);
 
   useEffect(() => {
     if (!autoDetect) return;

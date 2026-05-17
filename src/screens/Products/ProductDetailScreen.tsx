@@ -24,11 +24,13 @@ import { useProductImageUpload, type UploadSource } from '@features/productImage
 import { useWishlistToggle } from '@features/wishlist/useWishlistToggle';
 import { useFormatPrice } from '@hooks/useFormatPrice';
 import { haptics } from '@utils/haptics';
+import { useTranslation } from '@i18n/useTranslation';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ProductDetail'>;
 
 export default function ProductDetailScreen({ route, navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const isAuthed = useAppSelector((s) => s.auth.status === 'authenticated');
   const { productId } = route.params;
@@ -69,7 +71,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
           icon={wished ? 'heart' : 'heart-outline'}
           iconColor={wished ? theme.colors.error : theme.colors.onSurface}
           onPress={() => wishlist.toggle(productId).catch(() => undefined)}
-          accessibilityLabel={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+          accessibilityLabel={wished ? t('products.remove_from_wishlist') : t('products.add_to_wishlist')}
         />
       ),
     });
@@ -120,7 +122,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
   if (error || !product) {
     return (
       <View style={[styles.center, { backgroundColor: theme.colors.background }]}>
-        <Text variant="bodyLarge" style={{ color: theme.colors.error }}>{error ?? 'Product not found.'}</Text>
+        <Text variant="bodyLarge" style={{ color: theme.colors.error }}>{error ?? t('products.product_not_found')}</Text>
       </View>
     );
   }
@@ -138,7 +140,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
     }));
     haptics.light();
     setJustAdded(true);
-    setSnack(`Added "${product.name}" to cart`);
+    setSnack(t('products.added_to_cart_snack', { name: product.name }));
     if (addedTimer.current) clearTimeout(addedTimer.current);
     addedTimer.current = setTimeout(() => setJustAdded(false), 1600);
   };
@@ -148,9 +150,9 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
     const result = await upload.upload(source);
     if (result.kind === 'success') {
       await refetch();
-      setSnack('Image uploaded.');
+      setSnack(t('products.image_uploaded'));
     } else if (result.kind === 'error') {
-      setSnack(`Upload failed: ${result.message}`);
+      setSnack(t('products.upload_failed', { message: result.message }));
     }
     // 'cancelled' → silent
   };
@@ -161,7 +163,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
         {fromCache && (
           <View style={[styles.offlineBanner, { backgroundColor: theme.colors.secondaryContainer }]}>
             <Text variant="labelMedium" style={{ color: theme.colors.onSecondaryContainer }}>
-              Offline preview — showing last cached version
+              {t('products.offline_preview_cached')}
             </Text>
           </View>
         )}
@@ -170,7 +172,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
             <Image source={{ uri: product.image_url }} style={styles.image} resizeMode="cover" />
           ) : (
             <View style={[styles.image, styles.placeholder, { backgroundColor: theme.colors.surfaceVariant }]}>
-              <Text style={{ color: theme.colors.onSurfaceVariant }}>No image</Text>
+              <Text style={{ color: theme.colors.onSurfaceVariant }}>{t('products.no_image')}</Text>
             </View>
           )}
           {isAuthed && (
@@ -186,7 +188,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
           {upload.uploading && (
             <View style={styles.uploadOverlay}>
               <ActivityIndicator size="large" color="#fff" />
-              <Text style={{ color: '#fff', marginTop: 8 }}>Uploading…</Text>
+              <Text style={{ color: '#fff', marginTop: 8 }}>{t('products.uploading')}</Text>
             </View>
           )}
         </View>
@@ -207,7 +209,9 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
                 </Text>
                 <View style={[styles.savePill, { backgroundColor: theme.colors.error }]}>
                   <Text style={{ color: theme.colors.onError, fontSize: 11, fontWeight: '700' }}>
-                    Save {Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100)}%
+                    {t('products.save_percent', {
+                      percent: Math.round(((product.compare_at_price - product.price) / product.compare_at_price) * 100),
+                    })}
                   </Text>
                 </View>
               </>
@@ -215,7 +219,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
           </View>
           <View style={styles.stockRow}>
             <Text variant="bodyMedium" style={{ opacity: 0.8 }}>
-              {outOfStock ? 'Out of stock' : `${product.stock} in stock`}
+              {outOfStock ? t('products.out_of_stock') : t('products.in_stock', { count: product.stock })}
             </Text>
             {justUpdated && (
               <Chip
@@ -224,7 +228,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
                 style={[styles.updatedChip, { backgroundColor: theme.colors.tertiaryContainer }]}
                 textStyle={{ color: theme.colors.onTertiaryContainer, fontSize: 11 }}
               >
-                Updated just now
+                {t('products.updated_just_now')}
               </Chip>
             )}
           </View>
@@ -239,21 +243,21 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
             disabled={outOfStock || justAdded}
             style={{ marginTop: 8 }}
           >
-            {justAdded ? 'Added to cart' : 'Add to cart'}
+            {justAdded ? t('products.added_to_cart') : t('products.add_to_cart')}
           </Button>
         </View>
       </ScrollView>
 
       <Portal>
         <Dialog visible={pickerOpen} onDismiss={() => setPickerOpen(false)}>
-          <Dialog.Title>Upload product image</Dialog.Title>
+          <Dialog.Title>{t('products.upload_product_image')}</Dialog.Title>
           <Dialog.Content>
-            <Text variant="bodyMedium">Choose a source.</Text>
+            <Text variant="bodyMedium">{t('products.choose_a_source')}</Text>
           </Dialog.Content>
           <Dialog.Actions>
-            <Button onPress={() => setPickerOpen(false)}>Cancel</Button>
-            <Button icon="image" onPress={() => onPickSource('library')}>Library</Button>
-            <Button icon="camera" mode="contained" onPress={() => onPickSource('camera')}>Camera</Button>
+            <Button onPress={() => setPickerOpen(false)}>{t('common.cancel')}</Button>
+            <Button icon="image" onPress={() => onPickSource('library')}>{t('products.library')}</Button>
+            <Button icon="camera" mode="contained" onPress={() => onPickSource('camera')}>{t('products.camera')}</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>
@@ -263,7 +267,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
         onDismiss={() => setSnack(null)}
         duration={2800}
         action={justAdded ? {
-          label: 'View cart',
+          label: t('products.view_cart'),
           onPress: () => navigation.navigate('Main', { screen: 'Cart' }),
         } : undefined}
       >

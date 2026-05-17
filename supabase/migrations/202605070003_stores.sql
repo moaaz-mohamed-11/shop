@@ -1,5 +1,4 @@
--- Feature 7: Store Locator
--- Physical store locations rendered as map markers.
+
 
 create table if not exists public.stores (
   id uuid primary key default gen_random_uuid(),

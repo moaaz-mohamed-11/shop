@@ -5,6 +5,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useOrders } from '@features/orders/useOrders';
 import { STATUS_META } from '@features/orders/statusMeta';
 import { useFormatPrice } from '@hooks/useFormatPrice';
+import { useTranslation } from '@i18n/useTranslation';
 import type { Order } from '@/types/order';
 import type { RootStackParamList } from '@navigation/types';
 
@@ -20,6 +21,7 @@ function formatDate(iso: string): string {
 
 export default function OrderHistoryScreen({ navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { items, loading, refreshing, loadingMore, error, refresh, loadMore } = useOrders();
   const fmt = useFormatPrice();
 
@@ -42,7 +44,7 @@ export default function OrderHistoryScreen({ navigation }: Props) {
           <View style={[styles.row, { marginTop: 4 }]}>
             <Text variant="bodySmall" style={{ opacity: 0.7 }}>{formatDate(item.created_at)}</Text>
             <Chip icon={meta.icon} compact textStyle={{ color: chipColor }} style={{ backgroundColor: theme.colors.surfaceVariant }}>
-              {meta.label}
+              {t(`orders.status_${item.status}`)}
             </Chip>
           </View>
         </Card.Content>
@@ -62,7 +64,7 @@ export default function OrderHistoryScreen({ navigation }: Props) {
     return (
       <View style={[styles.center, { backgroundColor: theme.colors.background, padding: 24 }]}>
         <Text style={{ color: theme.colors.error, marginBottom: 12 }}>{error}</Text>
-        <Text variant="bodySmall" style={{ opacity: 0.6 }}>Pull to retry.</Text>
+        <Text variant="bodySmall" style={{ opacity: 0.6 }}>{t('orders.pull_to_retry')}</Text>
       </View>
     );
   }
@@ -79,7 +81,7 @@ export default function OrderHistoryScreen({ navigation }: Props) {
         onEndReachedThreshold={0.4}
         ListEmptyComponent={
           <View style={styles.center}>
-            <Text variant="bodyLarge" style={{ opacity: 0.7 }}>You have no orders yet.</Text>
+            <Text variant="bodyLarge" style={{ opacity: 0.7 }}>{t('orders.empty')}</Text>
           </View>
         }
         ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}

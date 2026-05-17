@@ -19,6 +19,7 @@ import SettingsScreen from '@screens/Settings/SettingsScreen';
 import AddressesScreen from '@screens/Addresses/AddressesScreen';
 import { useWishlistSync } from '@features/wishlist/useWishlistSync';
 import { useLocaleAutoDetect } from '@features/locale/useLocaleAutoDetect';
+import { useTranslation } from '@i18n/useTranslation';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -26,6 +27,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export default function RootNavigator() {
   const dispatch = useAppDispatch();
   const status = useAppSelector((s) => s.auth.status);
+  const { t } = useTranslation();
 
   useRegisterPushToken();
   useWishlistSync();
@@ -61,51 +63,55 @@ export default function RootNavigator() {
       {isAuthed ? (
         <>
           <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
-          <Stack.Screen name="ProductDetail" component={ProductDetailScreen} options={{ title: 'Product' }} />
+          <Stack.Screen
+            name="ProductDetail"
+            component={ProductDetailScreen}
+            options={{ title: t('nav.title_product') }}
+          />
           <Stack.Screen
             name="Scanner"
             component={ScannerScreen}
-            options={{ title: 'Scan barcode', presentation: 'fullScreenModal', headerShown: false }}
+            options={{ title: t('nav.title_scanner'), presentation: 'fullScreenModal', headerShown: false }}
           />
           <Stack.Screen
             name="StoreLocator"
             component={StoreLocatorScreen}
-            options={{ title: 'Find a store' }}
+            options={{ title: t('nav.title_store_locator') }}
           />
           <Stack.Screen
             name="Checkout"
             component={CheckoutScreen}
-            options={{ title: 'Checkout' }}
+            options={{ title: t('nav.title_checkout') }}
           />
           <Stack.Screen
             name="OrderConfirmation"
             component={OrderConfirmationScreen}
-            options={{ title: 'Order placed', headerBackVisible: false, gestureEnabled: false }}
+            options={{ title: t('nav.title_order_confirmation'), headerBackVisible: false, gestureEnabled: false }}
           />
           <Stack.Screen
             name="OrderHistory"
             component={OrderHistoryScreen}
-            options={{ title: 'Order history' }}
+            options={{ title: t('nav.title_order_history') }}
           />
           <Stack.Screen
             name="OrderDetail"
             component={OrderDetailScreen}
-            options={{ title: 'Order' }}
+            options={{ title: t('nav.title_order_detail') }}
           />
           <Stack.Screen
             name="Wishlist"
             component={WishlistScreen}
-            options={{ title: 'Wishlist' }}
+            options={{ title: t('nav.title_wishlist') }}
           />
           <Stack.Screen
             name="Settings"
             component={SettingsScreen}
-            options={{ title: 'Settings' }}
+            options={{ title: t('nav.title_settings') }}
           />
           <Stack.Screen
             name="Addresses"
             component={AddressesScreen}
-            options={{ title: 'Saved addresses' }}
+            options={{ title: t('nav.title_addresses') }}
           />
         </>
       ) : (

@@ -6,6 +6,7 @@ import { useOrder } from '@features/orders/useOrder';
 import { ORDER_FLOW, STATUS_META, statusIndex } from '@features/orders/statusMeta';
 import { exportReceiptPdf } from '@features/receipts/receiptsService';
 import { useFormatPrice } from '@hooks/useFormatPrice';
+import { useTranslation } from '@i18n/useTranslation';
 import type { OrderStatus } from '@/types/order';
 import type { RootStackParamList } from '@navigation/types';
 
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'OrderDetail'>;
 
 function StatusTimeline({ status }: { status: OrderStatus }) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const cancelled = status === 'cancelled';
   const currentIdx = cancelled ? -1 : statusIndex(status);
 
@@ -31,9 +33,9 @@ function StatusTimeline({ status }: { status: OrderStatus }) {
               )}
             </View>
             <View style={{ flex: 1, paddingBottom: 18 }}>
-              <Text variant="titleSmall" style={{ color: tint }}>{meta.label}</Text>
+              <Text variant="titleSmall" style={{ color: tint }}>{t(`orders.status_${s}`)}</Text>
               {i === currentIdx && (
-                <Text variant="bodySmall" style={{ opacity: 0.7 }}>Current status</Text>
+                <Text variant="bodySmall" style={{ opacity: 0.7 }}>{t('orders.current_status')}</Text>
               )}
             </View>
           </View>
@@ -43,7 +45,7 @@ function StatusTimeline({ status }: { status: OrderStatus }) {
         <View style={[styles.cancelledRow, { backgroundColor: theme.colors.errorContainer }]}>
           <Icon source={STATUS_META.cancelled.icon} size={20} color={theme.colors.error} />
           <Text variant="titleSmall" style={{ color: theme.colors.onErrorContainer, marginLeft: 8 }}>
-            Order cancelled
+            {t('orders.order_cancelled')}
           </Text>
         </View>
       )}
@@ -53,6 +55,7 @@ function StatusTimeline({ status }: { status: OrderStatus }) {
 
 export default function OrderDetailScreen({ route, navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { orderId } = route.params;
   const { order, loading, error, refresh } = useOrder(orderId);
   const fmt = useFormatPrice();
@@ -60,8 +63,12 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
   const [snack, setSnack] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (order) navigation.setOptions({ title: `Order #${order.id.slice(0, 8).toUpperCase()}` });
-  }, [order, navigation]);
+    if (order) {
+      navigation.setOptions({
+        title: t('orders.order_number', { id: order.id.slice(0, 8).toUpperCase() }),
+      });
+    }
+  }, [order, navigation, t]);
 
   const onDownloadReceipt = async () => {
     if (!order) return;
@@ -69,7 +76,7 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
     try {
       await exportReceiptPdf(order);
     } catch (e) {
-      setSnack(`Could not generate PDF: ${(e as Error).message}`);
+      setSnack(t('orders.receipt_error', { message: (e as Error).message }));
     } finally {
       setExporting(false);
     }
@@ -85,7 +92,7 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
   if (error || !order) {
     return (
       <View style={[styles.center, { backgroundColor: theme.colors.background, padding: 24 }]}>
-        <Text style={{ color: theme.colors.error, marginBottom: 12 }}>{error ?? 'Order not found.'}</Text>
+        <Text style={{ color: theme.colors.error, marginBottom: 12 }}>{error ?? t('orders.not_found')}</Text>
       </View>
     );
   }
@@ -97,14 +104,14 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
       refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} />}
     >
       <Card mode="outlined" style={styles.card}>
-        <Card.Title title="Status" />
+        <Card.Title title={t('orders.section_status')} />
         <Card.Content>
           <StatusTimeline status={order.status} />
         </Card.Content>
       </Card>
 
       <Card mode="outlined" style={styles.card}>
-        <Card.Title title="Items" />
+        <Card.Title title={t('orders.section_items')} />
         <Card.Content>
           {order.items.map((it) => (
             <View key={it.id} style={styles.row}>
@@ -116,17 +123,17 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
           ))}
           <Divider style={{ marginVertical: 8 }} />
           <View style={styles.row}>
-            <Text variant="bodyMedium" style={{ opacity: 0.7 }}>Subtotal</Text>
+            <Text variant="bodyMedium" style={{ opacity: 0.7 }}>{t('orders.subtotal')}</Text>
             <Text variant="bodyMedium">{fmt(order.subtotal, order.currency)}</Text>
           </View>
           {order.tax > 0 && (
             <View style={styles.row}>
-              <Text variant="bodyMedium" style={{ opacity: 0.7 }}>Tax</Text>
+              <Text variant="bodyMedium" style={{ opacity: 0.7 }}>{t('orders.tax')}</Text>
               <Text variant="bodyMedium">{fmt(order.tax, order.currency)}</Text>
             </View>
           )}
           <View style={[styles.row, { marginTop: 4 }]}>
-            <Text variant="titleMedium">Total</Text>
+            <Text variant="titleMedium">{t('orders.total')}</Text>
             <Text variant="titleMedium" style={{ color: theme.colors.primary }}>
               {fmt(order.total, order.currency)}
             </Text>
@@ -135,7 +142,7 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
       </Card>
 
       <Card mode="outlined" style={styles.card}>
-        <Card.Title title="Shipping address" />
+        <Card.Title title={t('orders.section_shipping_address')} />
         <Card.Content>
           <Text variant="bodyMedium">{order.shipping_address.name}</Text>
           <Text variant="bodyMedium">{order.shipping_address.line1}</Text>
@@ -154,9 +161,9 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
       </Card>
 
       <Card mode="outlined" style={styles.card}>
-        <Card.Title title="Payment" />
+        <Card.Title title={t('orders.section_payment')} />
         <Card.Content>
-          <Text variant="bodyMedium">{order.payment_method ?? 'Unknown'}</Text>
+          <Text variant="bodyMedium">{order.payment_method ?? t('orders.payment_unknown')}</Text>
         </Card.Content>
       </Card>
 
@@ -168,7 +175,7 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
         disabled={exporting}
         style={{ marginTop: 4 }}
       >
-        Download receipt
+        {t('orders.download_receipt')}
       </Button>
 
       <Snackbar visible={!!snack} onDismiss={() => setSnack(null)} duration={3500}>

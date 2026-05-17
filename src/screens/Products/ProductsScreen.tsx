@@ -12,6 +12,7 @@ import { LowBatteryBanner } from '@components/common/LowBatteryBanner';
 import { ProductGridSkeleton } from '@components/common/ProductGridSkeleton';
 import type { MainTabsParamList, RootStackParamList } from '@navigation/types';
 import type { Product } from '@/types/product';
+import { useTranslation } from '@i18n/useTranslation';
 
 type Nav = CompositeNavigationProp<
   BottomTabScreenProps<MainTabsParamList, 'Products'>['navigation'],
@@ -20,6 +21,7 @@ type Nav = CompositeNavigationProp<
 
 export default function ProductsScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<Nav>();
   const route = useRoute<RouteProp<MainTabsParamList, 'Products'>>();
   const [categoryId, setCategoryId] = useState<string | null>(route.params?.categoryId ?? null);
@@ -46,7 +48,7 @@ export default function ProductsScreen() {
       {fromCache && (
         <View style={[styles.offlineBanner, { backgroundColor: theme.colors.secondaryContainer }]}>
           <Text variant="labelMedium" style={{ color: theme.colors.onSecondaryContainer }}>
-            Offline preview — pull to retry
+            {t('products.offline_preview_retry')}
           </Text>
         </View>
       )}
@@ -56,7 +58,7 @@ export default function ProductsScreen() {
       ) : error ? (
         <View style={styles.center}>
           <Text variant="bodyLarge" style={{ color: theme.colors.error, marginBottom: 8 }}>{error}</Text>
-          <Text variant="bodySmall" style={{ opacity: 0.6 }}>Pull to retry.</Text>
+          <Text variant="bodySmall" style={{ opacity: 0.6 }}>{t('products.pull_to_retry')}</Text>
         </View>
       ) : (
         <FlatList
@@ -72,7 +74,7 @@ export default function ProductsScreen() {
           onEndReachedThreshold={0.4}
           ListEmptyComponent={
             <View style={styles.center}>
-              <Text variant="bodyLarge" style={{ opacity: 0.7 }}>No products yet.</Text>
+              <Text variant="bodyLarge" style={{ opacity: 0.7 }}>{t('products.no_products')}</Text>
             </View>
           }
           ListFooterComponent={
@@ -89,7 +91,7 @@ export default function ProductsScreen() {
         icon="barcode-scan"
         onPress={() => navigation.navigate('Scanner')}
         style={styles.fab}
-        accessibilityLabel="Scan a barcode"
+        accessibilityLabel={t('products.scan_barcode')}
       />
     </View>
   );

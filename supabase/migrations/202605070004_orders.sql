@@ -1,6 +1,4 @@
--- Feature 10: Secure Checkout (also serves Features 13, 9)
--- orders + order_items tables, RLS so users only see their own,
--- and a transactional place_order() RPC that validates + decrements stock.
+
 
 do $$
 begin

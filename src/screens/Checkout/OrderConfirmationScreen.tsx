@@ -6,6 +6,7 @@ import { CommonActions } from '@react-navigation/native';
 import { getOrder } from '@features/orders/ordersService';
 import { exportReceiptPdf } from '@features/receipts/receiptsService';
 import { useFormatPrice } from '@hooks/useFormatPrice';
+import { useTranslation } from '@i18n/useTranslation';
 import type { OrderWithItems } from '@/types/order';
 import type { RootStackParamList } from '@navigation/types';
 
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'OrderConfirmation'>;
 
 export default function OrderConfirmationScreen({ route, navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { orderId } = route.params;
   const [order, setOrder] = useState<OrderWithItems | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function OrderConfirmationScreen({ route, navigation }: Props) {
     return (
       <View style={[styles.center, { backgroundColor: theme.colors.background }]}>
         <Text style={{ color: theme.colors.error, marginBottom: 12 }}>{error}</Text>
-        <Button mode="contained" onPress={goHome}>Continue shopping</Button>
+        <Button mode="contained" onPress={goHome}>{t('common.continue_shopping')}</Button>
       </View>
     );
   }
@@ -56,14 +58,14 @@ export default function OrderConfirmationScreen({ route, navigation }: Props) {
     <ScrollView style={{ backgroundColor: theme.colors.background }} contentContainerStyle={styles.container}>
       <View style={styles.hero}>
         <Icon source="check-circle" size={72} color={theme.colors.primary} />
-        <Text variant="headlineSmall" style={{ marginTop: 12 }}>Order confirmed</Text>
+        <Text variant="headlineSmall" style={{ marginTop: 12 }}>{t('checkout.order_confirmed')}</Text>
         <Text variant="bodyMedium" style={{ opacity: 0.7, marginTop: 4 }}>
-          Order #{order.id.slice(0, 8).toUpperCase()}
+          {t('checkout.order_number', { number: order.id.slice(0, 8).toUpperCase() })}
         </Text>
       </View>
 
       <Card mode="outlined" style={styles.card}>
-        <Card.Title title="Items" />
+        <Card.Title title={t('checkout.items')} />
         <Card.Content>
           {order.items.map((it) => (
             <View key={it.id} style={styles.row}>
@@ -75,7 +77,7 @@ export default function OrderConfirmationScreen({ route, navigation }: Props) {
           ))}
           <Divider style={{ marginVertical: 8 }} />
           <View style={styles.row}>
-            <Text variant="titleMedium">Total</Text>
+            <Text variant="titleMedium">{t('checkout.total')}</Text>
             <Text variant="titleMedium" style={{ color: theme.colors.primary }}>
               {fmt(order.total, order.currency)}
             </Text>
@@ -84,7 +86,7 @@ export default function OrderConfirmationScreen({ route, navigation }: Props) {
       </Card>
 
       <Card mode="outlined" style={styles.card}>
-        <Card.Title title="Shipping to" />
+        <Card.Title title={t('checkout.shipping_to')} />
         <Card.Content>
           <Text variant="bodyMedium">{order.shipping_address.name}</Text>
           <Text variant="bodyMedium">{order.shipping_address.line1}</Text>
@@ -104,7 +106,7 @@ export default function OrderConfirmationScreen({ route, navigation }: Props) {
         onPress={() => navigation.replace('OrderDetail', { orderId: order.id })}
         style={{ marginTop: 4 }}
       >
-        View order details
+        {t('checkout.view_order_details')}
       </Button>
       <Button
         mode="contained-tonal"
@@ -116,16 +118,16 @@ export default function OrderConfirmationScreen({ route, navigation }: Props) {
           try {
             await exportReceiptPdf(order);
           } catch (e) {
-            setSnack(`Could not generate PDF: ${(e as Error).message}`);
+            setSnack(t('checkout.receipt_error', { message: (e as Error).message }));
           } finally {
             setExporting(false);
           }
         }}
       >
-        Download receipt
+        {t('checkout.download_receipt')}
       </Button>
       <Button mode="text" icon="home" onPress={goHome}>
-        Continue shopping
+        {t('common.continue_shopping')}
       </Button>
 
       <Snackbar visible={!!snack} onDismiss={() => setSnack(null)} duration={3500}>

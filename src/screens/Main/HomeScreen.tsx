@@ -6,6 +6,7 @@ import { useFocusEffect, useNavigation, type CompositeNavigationProp } from '@re
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { offlineCache } from '@services/offlineCache';
+import { useTranslation } from '@i18n/useTranslation';
 import { LowBatteryBanner } from '@components/common/LowBatteryBanner';
 import { useFormatPrice } from '@hooks/useFormatPrice';
 import { useCategories } from '@features/products/useCategories';
@@ -30,6 +31,7 @@ export default function HomeScreen() {
   const theme = useTheme();
   const navigation = useNavigation<Nav>();
   const fmt = useFormatPrice();
+  const { t } = useTranslation();
 
   const [featured, setFeatured] = useState<Product[]>([]);
   const [deals, setDeals] = useState<Product[]>([]);
@@ -99,9 +101,9 @@ export default function HomeScreen() {
       <LowBatteryBanner />
 
       <Animated.View entering={FadeIn.duration(400)} style={styles.greeting}>
-        <Text variant="headlineSmall">Welcome to expo-shop</Text>
+        <Text variant="headlineSmall">{t('home.welcome')}</Text>
         <Text variant="bodyMedium" style={{ opacity: 0.7 }}>
-          Discover featured products and the latest deals.
+          {t('home.welcome_subtitle')}
         </Text>
       </Animated.View>
 
@@ -111,7 +113,7 @@ export default function HomeScreen() {
       </Animated.View>
 
       {/* Featured carousel */}
-      <SectionHeader title="Featured" actionLabel="See all" onAction={goToProducts} />
+      <SectionHeader title={t('home.section_featured')} actionLabel={t('common.see_all')} onAction={goToProducts} />
       {loading ? (
         <View style={styles.heroSkeleton}>
           <ActivityIndicator />
@@ -133,7 +135,7 @@ export default function HomeScreen() {
       {/* Shop by category */}
       {categories.length > 0 && (
         <>
-          <SectionHeader title="Shop by category" />
+          <SectionHeader title={t('home.section_categories')} />
           <View style={styles.categoryGrid}>
             {categories.map((c) => (
               <CategoryTile
@@ -149,7 +151,7 @@ export default function HomeScreen() {
       {/* Today's deals */}
       {deals.length > 0 && (
         <>
-          <SectionHeader title="Today's deals" actionLabel="See all" onAction={goToProducts} />
+          <SectionHeader title={t('home.section_deals')} actionLabel={t('common.see_all')} onAction={goToProducts} />
           <FlatList
             data={deals}
             keyExtractor={(p) => p.id}
@@ -164,7 +166,7 @@ export default function HomeScreen() {
       {/* Recently viewed */}
       {recent.length > 0 && (
         <>
-          <SectionHeader title="Recently viewed" />
+          <SectionHeader title={t('home.section_recent')} />
           <FlatList
             data={recent}
             keyExtractor={(p) => p.id}
@@ -208,26 +210,27 @@ function SectionHeader({ title, actionLabel, onAction }: { title: string; action
 
 function PromoBanner({ onPress }: { onPress: () => void }) {
   const theme = useTheme();
+  const { t } = useTranslation();
   return (
     <Pressable onPress={onPress}>
       <Card mode="elevated" style={[styles.promo, { backgroundColor: theme.colors.primaryContainer }]}>
         <View style={styles.promoRow}>
           <View style={{ flex: 1 }}>
             <Chip icon="tag" compact style={{ alignSelf: 'flex-start', backgroundColor: theme.colors.surface }}>
-              Limited time
+              {t('home.promo_badge')}
             </Chip>
             <Text
               variant="headlineSmall"
               style={{ color: theme.colors.onPrimaryContainer, marginTop: 8, fontWeight: '700' }}
             >
-              Up to 50% off
+              {t('home.promo_title')}
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onPrimaryContainer, opacity: 0.9, marginTop: 2 }}>
-              Hand-picked deals across the catalog
+              {t('home.promo_subtitle')}
             </Text>
             <View style={styles.promoCta}>
               <Text variant="labelLarge" style={{ color: theme.colors.onPrimaryContainer, fontWeight: '700' }}>
-                Shop now
+                {t('home.promo_cta')}
               </Text>
               <Icon source="arrow-right" size={18} color={theme.colors.onPrimaryContainer} />
             </View>
@@ -241,6 +244,7 @@ function PromoBanner({ onPress }: { onPress: () => void }) {
 
 function HeroCard({ product, onPress, fmt }: { product: Product; onPress: () => void; fmt: (a: number, c: string) => string }) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const onSale = (product.compare_at_price ?? 0) > product.price;
   return (
     <Pressable onPress={onPress} style={[styles.hero, { width: HERO_W }]}>
@@ -254,7 +258,7 @@ function HeroCard({ product, onPress, fmt }: { product: Product; onPress: () => 
           {onSale && (
             <Chip icon="tag" compact style={{ backgroundColor: theme.colors.errorContainer }}
                   textStyle={{ color: theme.colors.onErrorContainer }}>
-              Deal
+              {t('home.badge_deal')}
             </Chip>
           )}
         </View>

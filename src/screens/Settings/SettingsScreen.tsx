@@ -10,35 +10,30 @@ import {
   type LanguageCode,
 } from '@features/locale/localeSlice';
 import { setThemePreference, type ThemePreference } from '@features/theme/themeSlice';
+import { useTranslation } from '@i18n/useTranslation';
 
-const LANGUAGE_OPTIONS: { value: LanguageCode; label: string }[] = [
-  { value: 'en', label: 'EN' },
-  { value: 'ar', label: 'AR' },
-  { value: 'es', label: 'ES' },
-  { value: 'fr', label: 'FR' },
-  { value: 'de', label: 'DE' },
+const LANGUAGE_OPTIONS = [
+  { value: 'en' as LanguageCode, label: 'English' },
+  { value: 'ar' as LanguageCode, label: 'العربية' },
 ];
 
-const CURRENCY_OPTIONS: { value: CurrencyCode; label: string }[] = [
-  { value: 'USD', label: 'USD' },
-  { value: 'EUR', label: 'EUR' },
-  { value: 'GBP', label: 'GBP' },
-  { value: 'EGP', label: 'EGP' },
-  { value: 'SAR', label: 'SAR' },
-  { value: 'AED', label: 'AED' },
-];
-
-const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
+const CURRENCY_OPTIONS = [
+  { value: 'USD' as CurrencyCode, label: 'USD ($)' },
+  { value: 'EGP' as CurrencyCode, label: 'LE (EGP)' },
 ];
 
 export default function SettingsScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const locale = useAppSelector((s) => s.locale);
   const themePref = useAppSelector((s) => s.theme.preference);
+
+  const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
+    { value: 'system', label: t('account.theme_system') },
+    { value: 'light', label: t('account.theme_light') },
+    { value: 'dark', label: t('account.theme_dark') },
+  ];
 
   return (
     <ScrollView
@@ -46,9 +41,9 @@ export default function SettingsScreen() {
       contentContainerStyle={styles.container}
     >
       <Card mode="outlined" style={styles.card}>
-        <Card.Title title="Appearance" />
+        <Card.Title title={t('account.appearance')} />
         <Card.Content>
-          <Text variant="bodySmall" style={styles.subtleLabel}>Theme</Text>
+          <Text variant="bodySmall" style={styles.subtleLabel}>{t('account.theme')}</Text>
           <SegmentedButtons
             value={themePref}
             onValueChange={(v) => dispatch(setThemePreference(v as ThemePreference))}
@@ -58,11 +53,11 @@ export default function SettingsScreen() {
       </Card>
 
       <Card mode="outlined" style={styles.card}>
-        <Card.Title title="Language & currency" />
+        <Card.Title title={t('account.language_and_currency')} />
         <Card.Content>
           <List.Item
-            title="Auto-detect from device"
-            description="Use the device locale to choose language and currency"
+            title={t('account.auto_detect')}
+            description={t('account.auto_detect_desc')}
             right={() => (
               <Switch
                 value={locale.autoDetect}
@@ -72,7 +67,7 @@ export default function SettingsScreen() {
             style={styles.switchRow}
           />
 
-          <Text variant="bodySmall" style={styles.subtleLabel}>Language</Text>
+          <Text variant="bodySmall" style={styles.subtleLabel}>{t('account.language')}</Text>
           <SegmentedButtons
             value={locale.language}
             onValueChange={(v) => dispatch(setLanguage(v as LanguageCode))}
@@ -80,7 +75,7 @@ export default function SettingsScreen() {
             density="small"
           />
 
-          <Text variant="bodySmall" style={[styles.subtleLabel, { marginTop: 12 }]}>Currency</Text>
+          <Text variant="bodySmall" style={[styles.subtleLabel, { marginTop: 12 }]}>{t('account.currency')}</Text>
           <SegmentedButtons
             value={locale.currency}
             onValueChange={(v) => dispatch(setCurrency(v as CurrencyCode))}
@@ -89,7 +84,7 @@ export default function SettingsScreen() {
           />
 
           <Text variant="bodySmall" style={[styles.helper, { color: theme.colors.onSurfaceVariant }]}>
-            Manual changes turn off auto-detect.
+            {t('account.manual_changes_note')}
           </Text>
         </Card.Content>
       </Card>

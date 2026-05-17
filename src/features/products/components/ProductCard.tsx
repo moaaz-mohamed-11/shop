@@ -5,6 +5,7 @@ import { Card, Chip, IconButton, Text, useTheme } from 'react-native-paper';
 import type { Product } from '@/types/product';
 import { useFormatPrice } from '@hooks/useFormatPrice';
 import { useWishlistToggle } from '@features/wishlist/useWishlistToggle';
+import { useTranslation } from '@i18n/useTranslation';
 
 interface Props {
   product: Product;
@@ -15,6 +16,7 @@ interface Props {
 
 function ProductCardImpl({ product, onPress, flashed }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { isWishlisted, toggle } = useWishlistToggle();
   const wished = isWishlisted(product.id);
   const fmt = useFormatPrice();
@@ -40,7 +42,7 @@ function ProductCardImpl({ product, onPress, flashed }: Props) {
           <Card.Cover source={{ uri: product.image_url }} style={styles.image} />
         ) : (
           <View style={[styles.image, styles.placeholder, { backgroundColor: theme.colors.surfaceVariant }]}>
-            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>No image</Text>
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>{t('products.no_image')}</Text>
           </View>
         )}
         <Animated.View style={[styles.heart, heartStyle]}>
@@ -50,13 +52,13 @@ function ProductCardImpl({ product, onPress, flashed }: Props) {
             size={20}
             containerColor="rgba(0,0,0,0.35)"
             onPress={onHeartPress}
-            accessibilityLabel={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+            accessibilityLabel={wished ? t('products.remove_from_wishlist') : t('products.add_to_wishlist')}
           />
         </Animated.View>
         {onSale && (
           <View style={[styles.discountBadge, { backgroundColor: theme.colors.error }]}>
             <Text style={{ color: theme.colors.onError, fontSize: 11, fontWeight: '700' }}>
-              -{discountPct}%
+              {t('products.discount_percent', { percent: discountPct })}
             </Text>
           </View>
         )}
@@ -67,7 +69,7 @@ function ProductCardImpl({ product, onPress, flashed }: Props) {
             style={[styles.flashChip, { backgroundColor: theme.colors.tertiaryContainer }]}
             textStyle={{ color: theme.colors.onTertiaryContainer, fontSize: 11 }}
           >
-            Updated
+            {t('products.updated')}
           </Chip>
         )}
       </View>
@@ -85,7 +87,7 @@ function ProductCardImpl({ product, onPress, flashed }: Props) {
         </View>
         {product.stock <= 0 && (
           <Text variant="labelSmall" style={{ color: theme.colors.error, marginTop: 2 }}>
-            Out of stock
+            {t('products.out_of_stock')}
           </Text>
         )}
       </Card.Content>

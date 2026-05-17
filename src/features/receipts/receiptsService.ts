@@ -1,7 +1,14 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { formatPrice } from '@utils/format';
+import { SUPPORTED_CURRENCIES } from '@constants/currency';
+import type { CurrencyCode } from '@features/locale/localeSlice';
 import type { OrderWithItems } from '@/types/order';
+
+/** A receipt shows the amounts in the currency the order was stored in. */
+function orderCurrency(code: string): CurrencyCode {
+  return (SUPPORTED_CURRENCIES as string[]).includes(code) ? (code as CurrencyCode) : 'USD';
+}
 
 function escapeHtml(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return '';
@@ -22,14 +29,17 @@ function formatDateTime(iso: string): string {
 }
 
 export function renderReceiptHtml(order: OrderWithItems, brand: string = 'expo-shop'): string {
+  // Show every amount in the order's own currency (target === base → no conversion).
+  const cur = orderCurrency(order.currency);
+  const money = (amount: number) => formatPrice(amount, cur, 'en', cur);
   const rows = order.items
     .map(
       (it) => `
         <tr>
           <td>${escapeHtml(it.name)}</td>
           <td class="num">${escapeHtml(it.quantity)}</td>
-          <td class="num">${escapeHtml(formatPrice(it.unit_price, order.currency))}</td>
-          <td class="num">${escapeHtml(formatPrice(it.unit_price * it.quantity, order.currency))}</td>
+          <td class="num">${escapeHtml(money(it.unit_price))}</td>
+          <td class="num">${escapeHtml(money(it.unit_price * it.quantity))}</td>
         </tr>`,
     )
     .join('');
@@ -115,16 +125,16 @@ export function renderReceiptHtml(order: OrderWithItems, brand: string = 'expo-s
     <div class="totals">
       <div class="row">
         <span>Subtotal</span>
-        <span>${escapeHtml(formatPrice(order.subtotal, order.currency))}</span>
+        <span>${escapeHtml(money(order.subtotal))}</span>
       </div>
       ${
         order.tax > 0
-          ? `<div class="row"><span>Tax</span><span>${escapeHtml(formatPrice(order.tax, order.currency))}</span></div>`
+          ? `<div class="row"><span>Tax</span><span>${escapeHtml(money(order.tax))}</span></div>`
           : ''
       }
       <div class="row total">
         <span>Total</span>
-        <span>${escapeHtml(formatPrice(order.total, order.currency))}</span>
+        <span>${escapeHtml(money(order.total))}</span>
       </div>
     </div>
 

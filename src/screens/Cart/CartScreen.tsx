@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from '@store/hooks';
 import { removeItem, setQuantity, clearCart, selectCartTotal, type CartItem } from '@features/cart/cartSlice';
 import { useFormatPrice } from '@hooks/useFormatPrice';
 import { haptics } from '@utils/haptics';
+import { useTranslation } from '@i18n/useTranslation';
 import type { MainTabsParamList, RootStackParamList } from '@navigation/types';
 
 type Nav = CompositeNavigationProp<
@@ -17,6 +18,7 @@ type Nav = CompositeNavigationProp<
 
 export default function CartScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation<Nav>();
   const items = useAppSelector((s) => s.cart.items);
   const userCurrency = useAppSelector((s) => s.locale.currency);
@@ -28,12 +30,12 @@ export default function CartScreen() {
   if (items.length === 0) {
     return (
       <View style={[styles.empty, { backgroundColor: theme.colors.background }]}>
-        <Text variant="headlineSmall" style={{ marginBottom: 8 }}>Your cart is empty</Text>
+        <Text variant="headlineSmall" style={{ marginBottom: 8 }}>{t('cart.empty_title')}</Text>
         <Text variant="bodyMedium" style={{ opacity: 0.7, marginBottom: 24, textAlign: 'center' }}>
-          Browse the catalog and add items to get started.
+          {t('cart.empty_subtitle')}
         </Text>
         <Button mode="contained" icon="shopping" onPress={() => navigation.navigate('Main', { screen: 'Products' })}>
-          Continue shopping
+          {t('common.continue_shopping')}
         </Button>
       </View>
     );
@@ -51,7 +53,7 @@ export default function CartScreen() {
         <View style={styles.rowBody}>
           <Text variant="titleSmall" numberOfLines={2}>{item.name}</Text>
           <Text variant="bodySmall" style={{ opacity: 0.7, marginTop: 2 }}>
-            {fmt(item.price, currency)} each
+            {t('cart.price_each', { price: fmt(item.price, currency) })}
           </Text>
           <View style={styles.qtyRow}>
             <IconButton
@@ -100,17 +102,17 @@ export default function CartScreen() {
       />
       <View style={[styles.footer, { borderColor: theme.colors.outlineVariant }]}>
         <View style={styles.totalsRow}>
-          <Text variant="titleLarge">Total</Text>
+          <Text variant="titleLarge">{t('cart.total')}</Text>
           <Text variant="titleLarge" style={{ color: theme.colors.primary }}>{fmt(total, currency)}</Text>
         </View>
         <Button mode="contained" icon="lock" style={{ marginTop: 12 }} onPress={() => navigation.navigate('Checkout')}>
-          Checkout
+          {t('cart.checkout')}
         </Button>
         <Button
           onPress={() => { dispatch(clearCart()); haptics.warning(); }}
           textColor={theme.colors.error}
         >
-          Clear cart
+          {t('cart.clear_cart')}
         </Button>
       </View>
     </View>

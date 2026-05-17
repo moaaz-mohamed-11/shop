@@ -1,0 +1,43 @@
+import type { LocaleNamespace } from '@i18n/types';
+
+/** Auth (login / register / forgot password) strings. Populated during screen translation. */
+export const auth: LocaleNamespace = {
+  en: {
+    login_title: 'Welcome back',
+    login_subtitle: 'Sign in to continue shopping',
+    register_title: 'Create account',
+    register_subtitle: 'Sign up to start shopping',
+    forgot_title: 'Reset password',
+    email_label: 'Email',
+    password_label: 'Password',
+    confirm_password_label: 'Confirm password',
+    sign_in: 'Sign in',
+    sign_up: 'Sign up',
+    create_account: 'Create an account',
+    forgot_password: 'Forgot password?',
+    have_account_sign_in: 'Already have an account? Sign in',
+    send_reset_link: 'Send reset link',
+    passwords_do_not_match: 'Passwords do not match.',
+    account_created: 'Account created. Check your email to confirm before signing in.',
+    reset_link_sent: 'Reset link sent. Check your email.',
+  },
+  ar: {
+    login_title: 'مرحبًا بعودتك',
+    login_subtitle: 'سجّل الدخول لمواصلة التسوق',
+    register_title: 'إنشاء حساب',
+    register_subtitle: 'أنشئ حسابًا لبدء التسوق',
+    forgot_title: 'إعادة تعيين كلمة المرور',
+    email_label: 'البريد الإلكتروني',
+    password_label: 'كلمة المرور',
+    confirm_password_label: 'تأكيد كلمة المرور',
+    sign_in: 'تسجيل الدخول',
+    sign_up: 'إنشاء حساب',
+    create_account: 'إنشاء حساب جديد',
+    forgot_password: 'هل نسيت كلمة المرور؟',
+    have_account_sign_in: 'لديك حساب بالفعل؟ سجّل الدخول',
+    send_reset_link: 'إرسال رابط إعادة التعيين',
+    passwords_do_not_match: 'كلمتا المرور غير متطابقتين.',
+    account_created: 'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده قبل تسجيل الدخول.',
+    reset_link_sent: 'تم إرسال رابط إعادة التعيين. تحقق من بريدك الإلكتروني.',
+  },
+};

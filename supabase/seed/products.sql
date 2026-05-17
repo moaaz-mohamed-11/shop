@@ -1,8 +1,4 @@
--- Seed: 35 sample products across the 5 categories created by 202605070002_catalog.sql.
--- Idempotent: ON CONFLICT (barcode) DO NOTHING — re-running this file is safe.
---
--- Run in Supabase Studio → SQL Editor (or via `supabase db push` / `supabase db execute`).
--- Requires the categories to be present (they are, from the catalog migration).
+
 
 with cat as (
   select

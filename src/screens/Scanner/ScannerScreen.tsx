@@ -5,6 +5,7 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'ex
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { haptics } from '@utils/haptics';
 import { findProductByBarcode } from '@features/products/productsService';
+import { useTranslation } from '@i18n/useTranslation';
 import type { RootStackParamList } from '@navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Scanner'>;
@@ -13,6 +14,7 @@ const SUPPORTED_TYPES = ['ean13', 'ean8', 'upc_a', 'upc_e', 'qr', 'code128', 'co
 
 export default function ScannerScreen({ navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const [permission, requestPermission] = useCameraPermissions();
   const [busy, setBusy] = useState(false);
   const [snack, setSnack] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export default function ScannerScreen({ navigation }: Props) {
         if (product) {
           navigation.replace('ProductDetail', { productId: product.id });
         } else {
-          setSnack(`No product matches "${result.data}".`);
+          setSnack(t('misc.scanner_no_product_match', { code: result.data }));
           // Allow another scan after a short pause.
           setTimeout(() => { lockRef.current = false; setBusy(false); }, 1200);
           return;
@@ -40,7 +42,7 @@ export default function ScannerScreen({ navigation }: Props) {
         setTimeout(() => { lockRef.current = false; setBusy(false); }, 1200);
       }
     },
-    [navigation],
+    [navigation, t],
   );
 
   if (!permission) {
@@ -55,16 +57,16 @@ export default function ScannerScreen({ navigation }: Props) {
     return (
       <View style={[styles.center, { backgroundColor: theme.colors.background, padding: 24 }]}>
         <Text variant="titleMedium" style={{ textAlign: 'center', marginBottom: 8 }}>
-          Camera access needed
+          {t('misc.scanner_permission_title')}
         </Text>
         <Text variant="bodyMedium" style={{ textAlign: 'center', opacity: 0.75, marginBottom: 24 }}>
-          We use the camera to scan product barcodes and look them up in the catalog.
+          {t('misc.scanner_permission_body')}
         </Text>
-        <Button mode="contained" icon="camera" onPress={requestPermission}>Grant access</Button>
+        <Button mode="contained" icon="camera" onPress={requestPermission}>{t('misc.scanner_grant_access')}</Button>
         {!permission.canAskAgain && (
-          <Button onPress={() => Linking.openSettings()} style={{ marginTop: 8 }}>Open settings</Button>
+          <Button onPress={() => Linking.openSettings()} style={{ marginTop: 8 }}>{t('misc.scanner_open_settings')}</Button>
         )}
-        <Button onPress={() => navigation.goBack()} style={{ marginTop: 8 }}>Cancel</Button>
+        <Button onPress={() => navigation.goBack()} style={{ marginTop: 8 }}>{t('common.cancel')}</Button>
       </View>
     );
   }
@@ -82,20 +84,20 @@ export default function ScannerScreen({ navigation }: Props) {
       <View style={styles.overlay} pointerEvents="none">
         <View style={[styles.reticle, { borderColor: theme.colors.primary }]} />
         <Text variant="bodyMedium" style={styles.hint}>
-          Align a barcode inside the frame
+          {t('misc.scanner_align_hint')}
         </Text>
       </View>
 
       {busy && (
         <View style={styles.busy} pointerEvents="none">
           <ActivityIndicator size="large" color="#fff" />
-          <Text style={{ color: '#fff', marginTop: 8 }}>Looking up…</Text>
+          <Text style={{ color: '#fff', marginTop: 8 }}>{t('misc.scanner_looking_up')}</Text>
         </View>
       )}
 
       <View style={styles.bottomBar}>
         <Button mode="contained-tonal" icon={Platform.OS === 'ios' ? 'close' : 'arrow-left'} onPress={() => navigation.goBack()}>
-          Close
+          {t('common.close')}
         </Button>
       </View>
 

@@ -5,6 +5,7 @@ import { ActivityIndicator, Button, Card, IconButton, Text, useTheme } from 'rea
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useStores } from '@features/stores/useStores';
 import { useUserLocation } from '@hooks/useUserLocation';
+import { useTranslation } from '@i18n/useTranslation';
 import type { Store } from '@/types/store';
 import type { RootStackParamList } from '@navigation/types';
 
@@ -19,6 +20,7 @@ const FALLBACK_REGION: Region = {
 
 export default function StoreLocatorScreen({ navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const mapRef = useRef<MapView>(null);
   const { items: stores, loading: storesLoading, error: storesError } = useStores();
   const { coords, status: locStatus } = useUserLocation();
@@ -71,7 +73,7 @@ export default function StoreLocatorScreen({ navigation }: Props) {
     return (
       <View style={[styles.center, { backgroundColor: theme.colors.background, padding: 24 }]}>
         <Text style={{ color: theme.colors.error, marginBottom: 12 }}>{storesError}</Text>
-        <Button onPress={() => navigation.goBack()}>Go back</Button>
+        <Button onPress={() => navigation.goBack()}>{t('common.go_back')}</Button>
       </View>
     );
   }
@@ -122,12 +124,12 @@ export default function StoreLocatorScreen({ navigation }: Props) {
           />
           <Card.Content>
             <Text variant="bodyMedium">{selected.address}</Text>
-            {selected.hours && <Text variant="bodySmall" style={styles.line}>Hours: {selected.hours}</Text>}
-            {selected.phone && <Text variant="bodySmall" style={styles.line}>Phone: {selected.phone}</Text>}
+            {selected.hours && <Text variant="bodySmall" style={styles.line}>{t('misc.store_hours', { hours: selected.hours })}</Text>}
+            {selected.phone && <Text variant="bodySmall" style={styles.line}>{t('misc.store_phone', { phone: selected.phone })}</Text>}
           </Card.Content>
           <Card.Actions>
-            {selected.phone && <Button icon="phone" onPress={() => Linking.openURL(`tel:${selected.phone}`)}>Call</Button>}
-            <Button icon="directions" mode="contained" onPress={() => openDirections(selected)}>Directions</Button>
+            {selected.phone && <Button icon="phone" onPress={() => Linking.openURL(`tel:${selected.phone}`)}>{t('misc.store_call')}</Button>}
+            <Button icon="directions" mode="contained" onPress={() => openDirections(selected)}>{t('misc.store_directions')}</Button>
           </Card.Actions>
         </Card>
       )}

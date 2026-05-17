@@ -1,6 +1,4 @@
--- Feature 2: Product Listing (also serves Features 3, 4, 14, 17)
--- Categories + products + a public Storage bucket for product images.
--- Realtime publication is enabled on products so Feature 17 can subscribe to stock changes.
+
 
 create table if not exists public.categories (
   id uuid primary key default gen_random_uuid(),

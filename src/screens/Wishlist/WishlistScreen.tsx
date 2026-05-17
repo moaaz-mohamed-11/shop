@@ -8,11 +8,13 @@ import { listWishlistProducts } from '@features/wishlist/wishlistService';
 import { ProductCard } from '@features/products/components/ProductCard';
 import type { Product } from '@/types/product';
 import type { RootStackParamList } from '@navigation/types';
+import { useTranslation } from '@i18n/useTranslation';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Wishlist'>;
 
 export default function WishlistScreen({ navigation }: Props) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const userId = useAppSelector((s) => s.auth.user?.id ?? null);
   const productIds = useAppSelector((s) => s.wishlist.productIds);
 
@@ -44,29 +46,26 @@ export default function WishlistScreen({ navigation }: Props) {
   // Initial load.
   useEffect(() => { load(false); }, [load]);
 
-  // Re-fetch when the screen regains focus AND the local set has diverged
-  // (e.g. user un-hearted an item from a card without leaving the screen).
+  // When the screen regains focus, drop any items the user un-hearted while
+  // away (e.g. from a product card) for snappy UX. We only PRUNE removals here
+  // — newly-added items are picked up by the next load/refresh, which keeps the
+  // remote as the source of truth. The functional update returns the same
+  // array reference when nothing changed, so this never triggers a re-render
+  // loop.
   useFocusEffect(
     useCallback(() => {
-      const localSet = new Set(productIds);
-      const currentSet = new Set(items.map((i) => i.id));
-      let diverged = localSet.size !== currentSet.size;
-      if (!diverged) for (const id of localSet) { if (!currentSet.has(id)) { diverged = true; break; } }
-      if (diverged) {
-        if (productIds.length === 0) {
-          setItems([]);
-        } else {
-          // Drop locally-removed items immediately for snappy UX; remote stays source of truth on next refresh.
-          setItems((prev) => prev.filter((p) => localSet.has(p.id)));
-        }
-      }
-    }, [productIds, items]),
+      setItems((prev) => {
+        const localSet = new Set(productIds);
+        const next = prev.filter((p) => localSet.has(p.id));
+        return next.length === prev.length ? prev : next;
+      });
+    }, [productIds]),
   );
 
   if (!userId) {
     return (
       <View style={[styles.center, { backgroundColor: theme.colors.background }]}>
-        <Text variant="titleMedium" style={{ marginBottom: 12 }}>Sign in to use your wishlist.</Text>
+        <Text variant="titleMedium" style={{ marginBottom: 12 }}>{t('account.wishlist_sign_in')}</Text>
       </View>
     );
   }
@@ -83,7 +82,7 @@ export default function WishlistScreen({ navigation }: Props) {
     return (
       <View style={[styles.center, { backgroundColor: theme.colors.background, padding: 24 }]}>
         <Text style={{ color: theme.colors.error, marginBottom: 12 }}>{error}</Text>
-        <Button mode="outlined" onPress={() => load(true)}>Retry</Button>
+        <Button mode="outlined" onPress={() => load(true)}>{t('common.retry')}</Button>
       </View>
     );
   }
@@ -102,9 +101,9 @@ export default function WishlistScreen({ navigation }: Props) {
         ListEmptyComponent={
           <View style={styles.center}>
             <Text variant="bodyLarge" style={{ opacity: 0.7, marginBottom: 12 }}>
-              Your wishlist is empty.
+              {t('account.wishlist_empty')}
             </Text>
-            <Button mode="outlined" onPress={() => navigation.goBack()}>Browse products</Button>
+            <Button mode="outlined" onPress={() => navigation.goBack()}>{t('account.browse_products')}</Button>
           </View>
         }
       />
